@@ -1,6 +1,6 @@
 # Annual Report Time
 
-Pennsylvania LLC Annual Report filing service — marketing site.
+LLC Annual Report filing service — marketing site.
 
 ## What's here
 - `index.html` — the site (hero, pricing, requirements, process, comparison table, FAQ)

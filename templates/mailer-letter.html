@@ -1,0 +1,61 @@
+<!doctype html>
+<!--
+  Printable letter for newly registered businesses.
+  Merge fields match the columns from `npm run export:mail` (or Admin -> Leads -> Export):
+  {{access_code}} {{business_name}} {{attention}} {{address_line1}} {{address_line2}} {{city}} {{state}} {{zip}}
+  {{due_date}} {{site}} {{filing_number}}
+  Print-and-mail services (Click2Mail, Lob, PostGrid, Postalytics) accept an HTML or PDF template plus that CSV.
+
+  KEEP the "Advertisement" label and the boxed solicitation notice. Federal postal law (39 U.S.C. 3001(d))
+  requires that notice on any mailing that could be read as a bill, and the Pennsylvania Department of State
+  warns businesses about letters that look like state notices.
+-->
+<html><head><meta charset="utf-8"><title>Annual Report Time letter</title>
+<style>
+  @page { size: letter; margin: 0.6in; }
+  body { font-family: "DM Sans", Arial, Helvetica, sans-serif; color: #1B2232; font-size: 11pt; line-height: 1.5; margin: 0; }
+  .top { display: flex; justify-content: space-between; align-items: center; padding-bottom: 14px; border-bottom: 2px solid #E4E7EC; }
+  .logo { display: flex; align-items: center; gap: 8px; font-weight: 700; font-size: 16pt; color: #13294B; letter-spacing: -0.02em; }
+  .logo b { color: #1E4E9C; }
+  
+  .ad { font-size: 8.5pt; font-weight: 700; text-transform: uppercase; letter-spacing: .06em; border: 1.5px solid #1B2232; padding: 5px 9px; text-align: center; }
+  .addr { margin: 30px 0 26px; font-size: 10.5pt; }
+  h1 { font-size: 17pt; margin: 0 0 10px; letter-spacing: -0.01em; }
+  .codebox { display: flex; gap: 22px; align-items: center; border: 1.5px solid #1E4E9C; background: #F1F5FB; border-radius: 12px; padding: 16px 20px; margin: 20px 0; }
+  .codebox .label { font-size: 9pt; font-weight: 700; text-transform: uppercase; letter-spacing: .08em; color: #163D7A; }
+  .codebox .code { font-size: 26pt; font-weight: 700; letter-spacing: .22em; color: #1B2232; line-height: 1.1; }
+  .codebox .how { font-size: 10pt; border-left: 1px solid #C6D4EA; padding-left: 20px; }
+  .codebox .how b { display: block; font-size: 11.5pt; }
+  table.facts { border-collapse: collapse; width: 100%; font-size: 10.5pt; margin: 6px 0 4px; }
+  table.facts td { padding: 6px 0; border-bottom: 1px solid #E4E7EC; }
+  table.facts td:last-child { text-align: right; font-weight: 700; }
+  .notice { font-size: 9.5pt; font-weight: 700; border: 2px solid #1B2232; padding: 10px 12px; margin-top: 22px; }
+  .small { font-size: 8.5pt; color: #5C6677; margin-top: 14px; }
+</style></head><body>
+  <div class="top">
+    <div class="logo"><span style="position:relative;display:inline-flex;align-items:center;justify-content:center;width:62px;height:36px"><svg viewBox="0 0 98 57" style="position:absolute;inset:0;width:100%;height:100%"><path d="M2 10L10 3H11V7H84L86 9L89 12L92 15L91 18L92 21L90 24L92 27L94 30L92 33L90 36L89 39L92 42L94 45L91 48L88 51L86 54H2Z" fill="#fff" stroke="#13294B" stroke-width="4" stroke-linejoin="round"/></svg><b style="position:relative;top:2px;color:#13294B;font-size:16pt">PA</b></span>Annual Report&nbsp;<b>Time</b></div>
+    <div class="ad">Advertisement<br>Not a government notice</div>
+  </div>
+
+  <div class="addr">
+    {{attention}}<br>{{business_name}}<br>{{address_line1}} {{address_line2}}<br>{{city}}, {{state}} {{zip}}
+  </div>
+
+  <h1>Your Pennsylvania annual report is due {{due_date}}</h1>
+  <p>Congratulations on registering <strong>{{business_name}}</strong>. Pennsylvania requires registered businesses to file an annual report each year, and starting with reports due in 2027, a business that doesn't file can be administratively dissolved six months after its deadline.</p>
+  <p>Annual Report Time is a private company that prepares and submits the report for you, emails you the state's confirmation, and reminds you before every deadline after that.</p>
+
+  <div class="codebox">
+    <div><div class="label">Your secure code</div><div class="code">{{access_code}}</div></div>
+    <div class="how"><b>Go to {{site}}</b>Enter your code and your business details are filled in for you. It takes about 5 minutes.</div>
+  </div>
+
+  <table class="facts">
+    <tr><td>Entity number on record</td><td>{{filing_number}}</td></tr>
+    <tr><td>Annual report filing service</td><td>$79 plus the state filing fee</td></tr>
+  </table>
+
+  <div class="notice">This is a solicitation for the order of goods or services, or both, and not a bill, invoice, or statement of account due. You are under no obligation to make any payments on account of this offer unless you accept this offer.</div>
+
+  <p class="small">Annual Report Time is not affiliated with the Pennsylvania Department of State or any government agency. Your business information comes from Pennsylvania's public business registry. To stop receiving mail from us, email support@annualreporttime.com with your business name. [YOUR POSTAL ADDRESS]</p>
+</body></html>

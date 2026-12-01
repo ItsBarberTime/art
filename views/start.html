@@ -1,0 +1,45 @@
+<section class="start">
+  <div class="wrap">
+    <div class="start-card">
+      <div class="lock"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4.5" y="10.5" width="15" height="10" rx="2"/><path d="M8 10.5V7.5a4 4 0 0 1 8 0v3"/></svg></div>
+      <h1>Enter Your Secure Code</h1>
+      <p class="sub">Enter the 6-digit code from your letter to get started.</p>
+      <form id="codeForm" novalidate>
+        <div class="code-boxes" id="codeBoxes" role="group" aria-label="6-digit code">
+          <input inputmode="numeric" autocomplete="one-time-code" maxlength="1" aria-label="Digit 1" pattern="[0-9]">
+          <input inputmode="numeric" maxlength="1" aria-label="Digit 2" pattern="[0-9]">
+          <input inputmode="numeric" maxlength="1" aria-label="Digit 3" pattern="[0-9]">
+          <input inputmode="numeric" maxlength="1" aria-label="Digit 4" pattern="[0-9]">
+          <input inputmode="numeric" maxlength="1" aria-label="Digit 5" pattern="[0-9]">
+          <input inputmode="numeric" maxlength="1" aria-label="Digit 6" pattern="[0-9]">
+        </div>
+        <div class="code-msg" id="codeMsg" role="status"></div>
+        <button type="submit" class="btn btn-primary btn-lg" id="codeBtn" disabled>Continue {{arrow}}</button>
+      </form>
+
+      <div class="or">or</div>
+      <button type="button" class="nocode-toggle" id="noCodeToggle" aria-expanded="false" aria-controls="noCode">Don't have a code? Start with your business name</button>
+
+      <div class="card nocode" id="noCode" hidden>
+        <div class="form-field">
+          <label for="ncType">Entity type</label>
+          <select id="ncType">
+            <option value="">Select entity type…</option>
+            <option value="llc">LLC (domestic or foreign)</option>
+            <option value="corp">Business corporation</option>
+            <option value="nonprofit">Nonprofit corporation</option>
+            <option value="lp">Limited partnership (LP/LLLP)</option>
+            <option value="llp">Limited liability partnership (LLP)</option>
+            <option value="trust">Business trust</option>
+          </select>
+        </div>
+        <div class="due-result" id="ncDue" role="status"></div>
+        <div class="form-field">
+          <label for="ncName">Business name</label>
+          <input id="ncName" autocomplete="organization" placeholder="e.g. Keystone Ventures LLC">
+        </div>
+        <a href="/file" class="btn btn-primary btn-block" id="ncGo">Continue to Filing {{arrow}}</a>
+      </div>
+    </div>
+  </div>
+</section>

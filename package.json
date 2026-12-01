@@ -1,0 +1,24 @@
+{
+  "name": "annual-report-time",
+  "version": "1.0.0",
+  "private": true,
+  "description": "ART | Annual Report Time - Pennsylvania annual report filing service",
+  "main": "server.js",
+  "engines": {
+    "node": ">=22.13"
+  },
+  "scripts": {
+    "start": "node --disable-warning=ExperimentalWarning server.js",
+    "import:pa": "node --disable-warning=ExperimentalWarning scripts/import-pa-open-data.js",
+    "import:csv": "node --disable-warning=ExperimentalWarning scripts/import-leads-csv.js",
+    "export:mail": "node --disable-warning=ExperimentalWarning scripts/export-mail-list.js",
+    "outreach": "node --disable-warning=ExperimentalWarning scripts/send-outreach.js",
+    "scheduler": "node --disable-warning=ExperimentalWarning scripts/run-scheduler.js",
+    "test": "node --disable-warning=ExperimentalWarning scripts/smoke-test.js"
+  },
+  "dependencies": {
+    "express": "^5.3.0",
+    "nodemailer": "^10.1.6",
+    "stripe": "^23.0.0"
+  }
+}

@@ -76,7 +76,7 @@ app.post("/api/orders", rateLimit("orders", 15, 3600_000), async (req, res) => {
   const { errors, data } = orders.validateIntake(req.body || {});
   if (errors.length) return res.status(400).json({ errors });
   try {
-    const order = orders.createOrder(data, { ip: req.ip, userAgent: req.get("user-agent") });
+    const order = await orders.createOrder(data, { ip: req.ip, userAgent: req.get("user-agent") });
     const url = await orders.createCheckout(order);
     res.json({ url });
   } catch (err) {
@@ -86,28 +86,28 @@ app.post("/api/orders", rateLimit("orders", 15, 3600_000), async (req, res) => {
 });
 
 // Lets a customer who backed out of checkout pick up where they left off.
-app.get("/api/resume/:token", (req, res) => {
-  const o = store.getOrderByToken(req.params.token);
+app.get("/api/resume/:token", async (req, res) => {
+  const o = await store.getOrderByToken(req.params.token);
   if (!o || o.status !== "pending_payment") return res.status(404).json({});
   res.json(o.data);
 });
 
 // Secure code from a mailed letter -> pre-filled filing form.
-app.get("/api/code/:code", rateLimit("code", 20, 3600_000), (req, res) => {
-  const prefill = prefillForCode(req.params.code);
+app.get("/api/code/:code", rateLimit("code", 20, 3600_000), async (req, res) => {
+  const prefill = await prefillForCode(req.params.code);
   if (!prefill) return res.status(404).json({ error: "We couldn't find that code. Check the 6 digits on your letter and try again." });
   res.json(prefill);
 });
 
 // Real reviews only (added in Admin -> Reviews).
-app.get("/api/reviews", (req, res) => {
-  res.json(store.db.prepare("SELECT name, title, business, city, rating, body FROM reviews WHERE published = 1 ORDER BY id DESC LIMIT 12").all());
+app.get("/api/reviews", async (req, res) => {
+  res.json(await store.db.prepare("SELECT name, title, business, city, rating, body FROM reviews WHERE published = 1 ORDER BY id DESC LIMIT 12").all());
 });
 
 // Real counts from your own orders. The home page shows them only once they pass 50.
-app.get("/api/stats", (req, res) => {
-  const filed = store.db.prepare("SELECT COUNT(*) c FROM orders WHERE status = 'filed'").get().c;
-  const customers = store.db.prepare("SELECT COUNT(DISTINCT lower(entity_name)) c FROM orders WHERE status = 'filed'").get().c;
+app.get("/api/stats", async (req, res) => {
+  const filed = (await store.db.prepare("SELECT COUNT(*) c FROM orders WHERE status = 'filed'").get()).c;
+  const customers = (await store.db.prepare("SELECT COUNT(DISTINCT lower(entity_name)) c FROM orders WHERE status = 'filed'").get()).c;
   res.json({ filed, customers });
 });
 
@@ -122,7 +122,7 @@ app.post("/api/contact", rateLimit("contact", 8, 3600_000), async (req, res) => 
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(msg.email)) errors.push("Enter a valid email address.");
   if (msg.body.length < 5) errors.push("Enter a message.");
   if (errors.length) return res.status(400).json({ errors });
-  store.db.prepare("INSERT INTO messages (created_at, topic, name, email, phone, business, body, ip) VALUES (?, ?, ?, ?, ?, ?, ?, ?)")
+  await store.db.prepare("INSERT INTO messages (created_at, topic, name, email, phone, business, body, ip) VALUES (?, ?, ?, ?, ?, ?, ?, ?)")
     .run(store.now(), msg.topic, msg.name, msg.email, msg.phone || null, msg.business || null, msg.body, req.ip);
   const to = config.business.ownerAlertEmail || config.business.supportEmail;
   await sendEmail({
@@ -172,8 +172,8 @@ for (const [route, name, title] of [["/terms", "terms", "Terms of Service"], ["/
   app.get(route, (req, res) => res.send(layout.view(name, { title: T(title) })));
 }
 
-app.get("/order/:token", (req, res) => {
-  const o = store.getOrderByToken(req.params.token);
+app.get("/order/:token", async (req, res) => {
+  const o = await store.getOrderByToken(req.params.token);
   if (!o) return res.status(404).send(shell("Order not found", `<div class="panel"><h1>Order not found</h1><p>Check the link in your email, or contact ${esc(config.business.supportEmail)}.</p></div>`));
   const steps = [
     ["Order received", o.status !== "pending_payment"],
@@ -211,17 +211,17 @@ app.get("/order/:token", (req, res) => {
   res.send(shell("Order status", body));
 });
 
-app.get("/unsubscribe/:token", (req, res) => {
-  const c = store.db.prepare("SELECT * FROM contacts WHERE unsubscribe_token = ?").get(req.params.token);
+app.get("/unsubscribe/:token", async (req, res) => {
+  const c = await store.db.prepare("SELECT * FROM contacts WHERE unsubscribe_token = ?").get(req.params.token);
   if (!c) return res.status(404).send(shell("Link expired", `<div class="panel"><h1>This link isn't valid</h1><p>Email ${esc(config.business.supportEmail)} and we'll remove you right away.</p></div>`));
-  const done = store.isSuppressed(c.email);
+  const done = await store.isSuppressed(c.email);
   res.send(shell("Email preferences", `<div class="panel"><h1>${done ? "You're unsubscribed" : "Stop emails to " + esc(c.email) + "?"}</h1>
   ${done ? `<p>We won't send further reminder or marketing emails to this address. You'll still get emails about an order you place.</p>`
     : `<p>You'll stop receiving deadline reminders and other non-order emails.</p><form method="post"><button class="btn btn-primary">Unsubscribe</button></form>`}</div>`));
 });
-app.post("/unsubscribe/:token", express.urlencoded({ extended: false }), (req, res) => {
-  const c = store.db.prepare("SELECT * FROM contacts WHERE unsubscribe_token = ?").get(req.params.token);
-  if (c) store.suppress(c.email, "unsubscribed");
+app.post("/unsubscribe/:token", express.urlencoded({ extended: false }), async (req, res) => {
+  const c = await store.db.prepare("SELECT * FROM contacts WHERE unsubscribe_token = ?").get(req.params.token);
+  if (c) await store.suppress(c.email, "unsubscribed");
   // RFC 8058 one-click requests expect a plain 200
   if (req.body && req.body["List-Unsubscribe"] === "One-Click") return res.send("ok");
   res.redirect(`/unsubscribe/${req.params.token}`);
@@ -230,7 +230,17 @@ app.post("/unsubscribe/:token", express.urlencoded({ extended: false }), (req, r
 app.use("/admin", require("./src/admin"));
 
 const pub = path.join(__dirname, "public");
-app.get("/healthz", (req, res) => res.json({ ok: true }));
+// Health check. Also runs a tiny query so the database (Supabase) sees regular activity.
+// The keep-awake ping in .github/workflows/keep-awake.yml calls this every 10 minutes.
+app.get("/healthz", async (req, res) => {
+  try {
+    await store.db.prepare("SELECT 1 AS ok").get();
+    res.json({ ok: true });
+  } catch (err) {
+    console.error("[healthz] database check failed:", err.message);
+    res.status(503).json({ ok: false });
+  }
+});
 app.use(express.static(pub, { index: false, maxAge: "1h" }));
 
 app.use((req, res) => res.status(404).send(shell("Page not found", `<div class="panel"><h1>Page not found</h1><p><a href="/">Return to the home page</a></p></div>`)));
@@ -240,10 +250,14 @@ app.use((err, req, res, next) => {
 });
 
 if (require.main === module) {
-  app.listen(config.port, () => {
+  store.db.ready.then(() => app.listen(config.port, () => {
     console.log(`ART running at ${config.baseUrl} (port ${config.port})${config.devMode ? " [TEST MODE: payments simulated]" : ""}`);
     if (!config.admin.password) console.log("Set ADMIN_PASSWORD to enable /admin");
+    console.log(`Database: ${store.db.kind === "postgres" ? "Postgres (DATABASE_URL)" : "local SQLite file " + config.dbPath}`);
     scheduler.start();
+  })).catch((err) => {
+    console.error("Could not connect to the database:", err.message);
+    process.exit(1);
   });
 }
 

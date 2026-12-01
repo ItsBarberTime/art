@@ -1,0 +1,19 @@
+# Keeps the site awake on Render's free plan (it sleeps after 15 minutes with no visitors)
+# and keeps the Supabase database active. Runs every 10 minutes.
+# If you move to annualreporttime.com, change SITE_URL below.
+name: Keep site awake
+
+on:
+  schedule:
+    - cron: "*/10 * * * *"
+  workflow_dispatch:
+
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      SITE_URL: https://annual-report-time.onrender.com
+    steps:
+      - name: Ping the site
+        run: curl --fail --silent --show-error --max-time 90 --retry 3 --retry-delay 10 "$SITE_URL/healthz"
